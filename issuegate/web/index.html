@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fafaf9">
+  <title>IssueGate · 开发者维护工作台</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20260914a">
+</head>
+<body>
+  <a class="skip-link" href="#analysisForm">跳转到分析输入</a>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="IssueGate 首页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM10 5v14M10 12h9"/></svg>IssueGate</a>
+        <nav aria-label="主导航"><a class="current" href="#analysisForm">Issue 分析</a><a href="#guide">使用说明</a></nav>
+        <a class="header-link" href="https://github.com" target="_blank" rel="noreferrer">GitHub ↗</a>
+      </div>
+    </header>
+    <main>
+      <section class="intro"><div><h1>分析 Issue</h1><p>检查问题、查阅源码，准备下一步处理。</p></div><span class="workspace-note">公开仓库 / 只读</span></section>
+      <form id="analysisForm" class="input-panel">
+        <label for="issueUrl">Issue 链接</label>
+        <div class="input-row">
+          <div class="url-field"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14 4-4M8 16l-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 1 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0"/></svg><input id="issueUrl" type="url" required autocomplete="off" placeholder="https://github.com/owner/repository/issues/123"></div>
+          <button id="analyzeBtn" type="submit" class="primary">开始分析</button>
+        </div>
+        <div class="model-row">
+          <div class="model-control"><label for="modelSelect">分析模型</label><select id="modelSelect" disabled><option>正在读取模型列表…</option></select></div>
+          <p id="modelStatus" role="status" class="model-note">正在检查模型配置…</p><p id="embeddingStatus" role="status" class="model-note">正在准备语义检索…</p>
+        </div>
+        <details class="token-settings"><summary>GitHub 访问令牌 <span>可选 · 提高 API 限额</span></summary><label for="token" class="sr-only">GitHub 个人访问令牌</label><input id="token" type="password" autocomplete="off" placeholder="仅随本次请求发送，不在浏览器保存"></details>
+        <div class="demo-line"><button id="demoBtn" type="button" class="text-button">查看示例结果</button><span>离线样例，无需密钥</span></div>
+      </form>
+      <section id="progress" class="progress hidden" aria-live="polite"><div class="spinner" aria-hidden="true"></div><div><strong>正在分析，请稍候</strong><p id="progressText">正在准备分析…</p></div><span class="processing-tag">处理中</span></section>
+      <section id="error" class="error hidden" role="alert"></section>
+      <section id="emptyState" class="empty-state">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="22" rx="3"/><path d="M11 12h10M11 17h10M11 22h5"/></svg>
+        <div><h2>暂无分析结果</h2><p>提交 Issue 后，在这里查看处理建议、维护方案和引用来源。</p></div>
+      </section>
+      <section id="result" class="result hidden" tabindex="-1">
+        <div class="result-head"><div><div class="section-kicker">分析结果</div><h2 id="issueTitle"></h2></div><div class="result-badges"><span id="routeBadge" class="route-badge"></span><span id="modelExecution" class="model-execution"></span></div></div>
+        <div class="metrics"><div><span>问题类型</span><strong id="category"></strong></div><div><span>证据参考评分</span><strong id="confidence"></strong></div><div><span>工具调用</span><strong id="toolCalls"></strong></div><div><span>全流程耗时</span><strong id="elapsed"></strong></div></div>
+        <div id="humanReview" class="human-review hidden" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 1 9 9v6a3 3 0 0 1-3 3h-3v-2h3a1 1 0 0 0 1-1v-1h-2a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2h2v-1a7 7 0 1 0-14 0v1h2a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2H5v1a1 1 0 0 0 1 1h3v2H6a3 3 0 0 1-3-3v-6a9 9 0 0 1 9-9z"/></svg><div><strong>需要人工审核</strong><ul id="humanReviewReasons"></ul></div></div>
+        <div class="result-tabs" role="tablist" aria-label="分析结果视图">
+          <button id="tab-overview" role="tab" aria-selected="true" aria-controls="panel-overview" data-tab="overview">概览</button>
+          <button id="tab-plan" role="tab" aria-selected="false" aria-controls="panel-plan" tabindex="-1" data-tab="plan">维护方案</button>
+          <button id="tab-evidence" role="tab" aria-selected="false" aria-controls="panel-evidence" tabindex="-1" data-tab="evidence">证据来源</button>
+          <button id="tab-execution" role="tab" aria-selected="false" aria-controls="panel-execution" tabindex="-1" data-tab="execution">执行记录</button>
+        </div>
+        <div id="panel-overview" class="tab-panel" role="tabpanel" aria-labelledby="tab-overview">
+          <article id="modeBanner" class="mode-banner"><span class="status-dot"></span><p id="modeDescription"></p></article>
+          <div class="overview-grid"><div class="overview-main"><article class="card conclusion-card"><div class="card-label">结论</div><h3 id="conclusion"></h3><div id="nextAction" class="next-action"></div></article>
+          <article id="overviewPlan" class="card hidden"><div class="card-heading"><h3>维护方案摘要</h3><button id="openPlanBtn" class="secondary" type="button">查看完整方案</button></div><p id="planApproach"></p><ol id="planSteps"></ol></article>
+          <article id="decisionCard" class="card hidden"><div class="card-label">处理依据</div><div id="decisionSummary" class="decision-meta"></div><div id="decisionRationale"></div></article>
+          <article class="card reply"><div class="card-heading"><h3>建议回复</h3><button id="copyBtn" class="secondary" type="button">复制回复</button></div><p id="reply"></p></article></div>
+          <aside class="overview-aside"><article class="card"><div class="card-label">待确认信息</div><ul id="missing"></ul></article><article class="card"><div class="card-label">可能相关 Issue</div><div id="possiblyRelated"></div></article><article class="card"><div class="card-label">评分依据</div><div id="confidenceBreakdown"></div><p class="fine-print">启发式参考分，非正确率。词项覆盖不代表结论已被证实。</p></article><article class="card"><div class="card-label">关联 Issue</div><div id="related"></div></article></aside></div>
+        </div>
+        <div id="panel-plan" class="tab-panel" role="tabpanel" aria-labelledby="tab-plan" hidden>
+          <div id="noPlan" class="notice">本次未生成开发维护方案。请先查看概览中的待确认信息。</div>
+          <article id="maintenanceCard" class="card hidden"><div class="card-label">开发维护方案</div><div id="maintenancePlan"></div></article>
+          <article id="packetCard" class="card hidden"><div class="card-heading"><h3>Coding Agent 任务包</h3><button id="copyPacketBtn" type="button" class="secondary">复制任务包</button></div><pre id="packet"></pre></article>
+        </div>
+        <div id="panel-evidence" class="tab-panel" role="tabpanel" aria-labelledby="tab-evidence" hidden><article class="card"><div class="card-heading"><div><h3>结论依据</h3><p class="fine-print">展开查看原文，或打开来源核验上下文。</p></div></div><div id="evidence"></div></article></div>
+        <div id="panel-execution" class="tab-panel" role="tabpanel" aria-labelledby="tab-execution" hidden><article id="agentSummaryCard" class="card hidden"><div class="card-label">Agent 执行摘要</div><div id="agentSummary"></div></article><div class="execution-grid"><article class="card"><div class="card-label">工具执行轨迹</div><div id="toolTrace"></div></article><article class="card"><div class="card-label">耗时拆解</div><div id="timingBreakdown"></div></article></div></div>
+      </section>
+      <details id="guide" class="guide"><summary>如何使用 IssueGate</summary><p>输入真实的公开 GitHub Issue 链接，选择已配置的模型后开始分析。使用 GitHub 个人访问令牌可提高读取限额。分析完成后，先审核决策，再核对来源与维护方案。内置演示使用离线样例，不调用大模型。</p><p>IssueGate 提供开发准入与维护建议。是否采纳、分配任务或修改代码，由维护者决定。</p></details>
+      <footer><span>IssueGate</span><span>GitHub Issue 维护助手</span></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="/static/app.js?v=20260914a"></script>
+</body>
+</html>

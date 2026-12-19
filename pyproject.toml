@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "issuegate"
+version = "0.1.0"
+description = "Evidence-backed GitHub Issue triage and coding admission assistant"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "httpx>=0.27,<1",
+  "langgraph>=0.2,<2",
+  "numpy>=1.26,<3",
+  "pydantic>=2.8,<3",
+  "sqlite-vec>=0.1.6,<1",
+  "uvicorn>=0.30,<1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9", "pytest-asyncio>=0.24,<1"]
+hybrid = ["sentence-transformers>=3,<4"]
+
+[project.scripts]
+issuegate = "issuegate.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["issuegate*"]
+
+[tool.setuptools.package-data]
+issuegate = ["web/*", "resources/*.json", "resources/*.jsonl"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+filterwarnings = [
+  "ignore:The anyio.abc.BlockingPortal alias is deprecated:DeprecationWarning:starlette.testclient",
+]
