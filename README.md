@@ -2,6 +2,16 @@
 
 IssueGate 是面向 GitHub Issue 的证据驱动分诊与研发准入 Agent。它读取 Issue、评论、源码和文档等上下文，通过混合检索与有预算约束的工作流生成可追溯的处理建议，帮助维护者判断任务是否适合进入后续开发。
 
+## 产品界面与系统架构
+
+### Windows 客户端工作台
+
+![IssueGate Windows 客户端工作台](assets/showcase/issuegate-client-workbench.png)
+
+### 系统框架
+
+![IssueGate 系统框架图](assets/showcase/issuegate-system-architecture.png)
+
 ## 能力概览
 
 - FastAPI 提供网页与分析 API，并以只读方式访问 GitHub。
